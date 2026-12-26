@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, CheckCircle2, Play, Sparkles, Webhook, Workflow } from "lucide-react";
+import { ArrowRight, Calculator, CheckCircle2, Download, Play, Sparkles, Webhook, Workflow } from "lucide-react";
 
 type LeadPreset = {
   id: string;
@@ -47,22 +47,34 @@ const PRESETS: LeadPreset[] = [
   },
 ];
 
+const N8N_TEMPLATE = {
+  name: "AI Lead Qualification & Telegram Alert Pipeline",
+  nodes: [
+    { id: "webhook", name: "Lead Webhook", type: "n8n-nodes-base.webhook" },
+    { id: "ai", name: "AI Lead Scorer (GPT-4o)", type: "@n8n/n8n-nodes-langchain.openAi" },
+    { id: "if", name: "Score >= 70", type: "n8n-nodes-base.if" },
+    { id: "telegram", name: "Telegram Sales Alert", type: "n8n-nodes-base.telegram" },
+  ],
+};
+
 export default function N8nAutomationDemo() {
   const [selected, setSelected] = useState<LeadPreset>(PRESETS[0]);
-  const [running, setRunning] = useState(false);
-  const [lastRun, setLastRun] = useState("0.42s • Node 4/4 Succeeded");
+  const [hoursPerWeek, setHoursPerWeek] = useState(12);
+  const [hourlyCost, setHourlyCost] = useState(35);
+  const [zapierMonthly, setZapierMonthly] = useState(149);
 
-  const triggerPipeline = (preset: LeadPreset) => {
-    setSelected(preset);
-    setRunning(true);
-    setTimeout(() => {
-      setRunning(false);
-      setLastRun(
-        preset.score >= 70
-          ? "0.39s • Qualified -> Telegram & CRM Synced"
-          : "0.31s • Filtered -> Auto-Archived"
-      );
-    }, 450);
+  const annualLaborSaved = hoursPerWeek * 52 * hourlyCost;
+  const annualSaaSSaved = Math.max(0, zapierMonthly - 12) * 12;
+  const totalSaved = annualLaborSaved + annualSaaSSaved;
+
+  const downloadWorkflow = () => {
+    const blob = new Blob([JSON.stringify(N8N_TEMPLATE, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "ai_lead_router_n8n.json";
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -71,19 +83,23 @@ export default function N8nAutomationDemo() {
         <div>
           <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-400 mb-1">
             <Workflow className="h-4 w-4" />
-            FlowPulse — n8n &amp; AI Pipeline Console
+            FlowPulse — n8n Pipeline &amp; ROI Calculator
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-white">
-            Automated AI Lead Qualification &amp; CRM Sync
+            Automated AI Lead Qualification &amp; Cost Savings
           </h1>
           <p className="text-sm text-slate-400 mt-1">
-            Click a sample webhook payload below to watch the multi-step n8n + OpenAI router execute.
+            Simulate webhook routing, estimate annual Zapier + labor savings, and export the n8n template.
           </p>
         </div>
 
-        <div className="rounded-xl border border-cyan-500/30 bg-cyan-950/20 px-4 py-2.5 text-xs font-mono text-cyan-300">
-          {running ? "Executing workflow nodes..." : lastRun}
-        </div>
+        <button
+          onClick={downloadWorkflow}
+          className="inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-cyan-400 transition"
+        >
+          <Download className="h-4 w-4" />
+          <span>Download n8n .json</span>
+        </button>
       </div>
 
       {/* Trigger Presets */}
@@ -93,7 +109,7 @@ export default function N8nAutomationDemo() {
           return (
             <button
               key={p.id}
-              onClick={() => triggerPipeline(p)}
+              onClick={() => setSelected(p)}
               className={`text-left rounded-xl border p-4 transition ${
                 active
                   ? "border-cyan-400 bg-cyan-950/25 shadow-lg"
@@ -103,7 +119,7 @@ export default function N8nAutomationDemo() {
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-bold text-white">{p.company}</span>
                 <span className="inline-flex items-center gap-1 rounded-md bg-cyan-500/15 px-2 py-0.5 text-[11px] font-bold text-cyan-300">
-                  <Play className="h-3 w-3" /> Test
+                  <Play className="h-3 w-3" /> Run
                 </span>
               </div>
               <div className="text-xs text-slate-400 mb-2">
@@ -122,30 +138,10 @@ export default function N8nAutomationDemo() {
         </div>
         <div className="grid gap-4 md:grid-cols-4 items-center">
           {[
-            {
-              step: "Node 1: Webhook",
-              name: selected.source,
-              badge: "POST 200",
-              icon: Webhook,
-            },
-            {
-              step: "Node 2: AI Scorer",
-              name: `Score: ${selected.score}/100`,
-              badge: "GPT-4o JSON",
-              icon: Sparkles,
-            },
-            {
-              step: "Node 3: Logic Branch",
-              name: selected.intent,
-              badge: selected.score >= 70 ? ">= 70 PASS" : "< 70 SKIP",
-              icon: Workflow,
-            },
-            {
-              step: "Node 4: Action",
-              name: selected.route,
-              badge: "SYNCED",
-              icon: CheckCircle2,
-            },
+            { step: "Node 1: Webhook", name: selected.source, badge: "POST 200", icon: Webhook },
+            { step: "Node 2: AI Scorer", name: `Score: ${selected.score}/100`, badge: "GPT-4o JSON", icon: Sparkles },
+            { step: "Node 3: Logic Branch", name: selected.intent, badge: selected.score >= 70 ? ">= 70 PASS" : "< 70 SKIP", icon: Workflow },
+            { step: "Node 4: Action", name: selected.route, badge: "SYNCED", icon: CheckCircle2 },
           ].map((node, idx) => {
             const Icon = node.icon;
             return (
@@ -171,36 +167,78 @@ export default function N8nAutomationDemo() {
         </div>
       </div>
 
-      {/* JSON Output Inspector */}
-      <div className="grid gap-6 md:grid-cols-2">
-        <div className="rounded-2xl border border-slate-800 bg-[#0B1221] p-5">
-          <div className="text-xs font-bold text-slate-300 mb-3">Incoming Webhook Payload</div>
-          <pre className="rounded-xl bg-slate-950 border border-slate-800 p-4 text-xs text-slate-300 font-mono overflow-x-auto">
-{JSON.stringify(
-  {
-    company: selected.company,
-    source: selected.source,
-    estimated_budget: selected.budget,
-    inquiry: selected.message,
-  },
-  null,
-  2
-)}
-          </pre>
+      {/* ROI Calculator + JSON Preview */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="rounded-2xl border border-slate-800 bg-[#0B1221] p-6 space-y-5">
+          <div className="flex items-center gap-2 text-sm font-bold text-white">
+            <Calculator className="h-4 w-4 text-cyan-400" />
+            <span>Interactive Automation ROI Calculator</span>
+          </div>
+
+          <div className="space-y-4">
+            <label className="block text-xs text-slate-300">
+              Manual hours automated / week: <strong className="text-cyan-400">{hoursPerWeek} hrs</strong>
+              <input
+                type="range"
+                min={2}
+                max={40}
+                value={hoursPerWeek}
+                onChange={(e) => setHoursPerWeek(Number(e.target.value))}
+                className="w-full mt-1.5 accent-cyan-400"
+              />
+            </label>
+            <label className="block text-xs text-slate-300">
+              Team hourly rate: <strong className="text-cyan-400">${hourlyCost}/hr</strong>
+              <input
+                type="range"
+                min={15}
+                max={120}
+                step={5}
+                value={hourlyCost}
+                onChange={(e) => setHourlyCost(Number(e.target.value))}
+                className="w-full mt-1.5 accent-cyan-400"
+              />
+            </label>
+            <label className="block text-xs text-slate-300">
+              Current Zapier / Make monthly bill: <strong className="text-cyan-400">${zapierMonthly}/mo</strong>
+              <input
+                type="range"
+                min={0}
+                max={500}
+                step={10}
+                value={zapierMonthly}
+                onChange={(e) => setZapierMonthly(Number(e.target.value))}
+                className="w-full mt-1.5 accent-cyan-400"
+              />
+            </label>
+          </div>
+
+          <div className="rounded-xl border border-cyan-500/30 bg-cyan-950/20 p-4 flex items-center justify-between">
+            <div>
+              <div className="text-xs text-slate-300">Estimated Annual Savings (vs. $12/mo VPS)</div>
+              <div className="text-2xl font-black text-cyan-400 mt-0.5">
+                ${totalSaved.toLocaleString()} / year
+              </div>
+            </div>
+            <span className="rounded-lg bg-cyan-500/20 px-3 py-1 text-xs font-bold text-cyan-300">
+              Self-Hosted n8n
+            </span>
+          </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-800 bg-[#0B1221] p-5">
+        <div className="rounded-2xl border border-slate-800 bg-[#0B1221] p-6">
           <div className="text-xs font-bold text-cyan-300 mb-3">
             Structured AI Output + Downstream Action
           </div>
-          <pre className="rounded-xl bg-slate-950 border border-slate-800 p-4 text-xs text-cyan-200 font-mono overflow-x-auto">
+          <pre className="rounded-xl bg-slate-950 border border-slate-800 p-4 text-xs text-cyan-200 font-mono overflow-x-auto leading-relaxed">
 {JSON.stringify(
   {
+    company: selected.company,
     lead_score: selected.score,
     qualified: selected.score >= 70,
     classification: selected.intent,
     routed_action: selected.route,
-    zapier_cost_saved_monthly: "$149 USD",
+    projected_annual_roi_usd: totalSaved,
   },
   null,
   2
