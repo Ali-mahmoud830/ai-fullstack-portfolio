@@ -1,0 +1,68 @@
+{
+  "name": "AI Lead Qualification & Telegram Alert Pipeline",
+  "nodes": [
+    {
+      "id": "webhook-trigger",
+      "name": "Lead Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "inbound-lead",
+        "responseMode": "onReceived"
+      }
+    },
+    {
+      "id": "ai-qualifier",
+      "name": "AI Lead Scorer",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.3,
+      "position": [520, 300],
+      "parameters": {
+        "model": "gpt-4o-mini",
+        "messages": {
+          "values": [
+            {
+              "content": "Score this inbound lead from 1 to 100 and return JSON with fields: score, intent, summary."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "score-filter",
+      "name": "Qualified Lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [780, 300],
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.score }}",
+              "operation": "largerEqual",
+              "value2": 70
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "telegram-notify",
+      "name": "Notify Sales on Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.1,
+      "position": [1040, 240],
+      "parameters": {
+        "chatId": "={{ $env.SALES_TELEGRAM_CHAT_ID }}",
+        "text": "New Qualified Lead ({{ $json.score }}/100): {{ $json.summary }}"
+      }
+    }
+  ],
+  "connections": {
+    "Lead Webhook": { "main": [[{ "node": "AI Lead Scorer", "type": "main", "index": 0 }]] },
+    "AI Lead Scorer": { "main": [[{ "node": "Qualified Lead?", "type": "main", "index": 0 }]] },
+    "Qualified Lead?": { "main": [[{ "node": "Notify Sales on Telegram", "type": "main", "index": 0 }], []] }
+  }
+}
