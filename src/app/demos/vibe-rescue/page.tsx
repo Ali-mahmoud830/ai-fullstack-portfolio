@@ -28,7 +28,7 @@ await fetch("https://api.openai.com/v1/chat/completions", {
   amount numeric,
   status text
 );
--- Forgot ENABLE ROW LEVEL SECURITY!`,
+-- Warning: Table created without row-level protection!`,
   },
   {
     label: "Broken Stripe Webhook",
@@ -63,7 +63,8 @@ function analyzeSnippet(input: string): Finding[] {
     });
   }
 
-  if (/CREATE\s+TABLE/i.test(text) && !/ENABLE\s+ROW\s+LEVEL\s+SECURITY/i.test(text)) {
+  const uncommentedSql = text.replace(/--.*$/gm, "");
+  if (/CREATE\s+TABLE/i.test(uncommentedSql) && !/ENABLE\s+ROW\s+LEVEL\s+SECURITY/i.test(uncommentedSql)) {
     findings.push({
       severity: "CRITICAL",
       title: "Supabase Table Created Without Row-Level Security (RLS)",
