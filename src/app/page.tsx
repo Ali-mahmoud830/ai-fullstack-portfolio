@@ -159,13 +159,23 @@ export default function HomePage() {
               <ArrowUpRight className="h-4 w-4" />
             </a>
             <a
+              href="https://github.com/Ali-mahmoud830/n8n-production-blueprints"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl border border-cyan-500/40 bg-cyan-950/25 px-5 py-3 text-sm font-semibold text-cyan-300 hover:border-cyan-400 hover:text-white transition"
+            >
+              <Workflow className="h-4 w-4" />
+              <span>8 Free n8n Blueprints</span>
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
+            <a
               href="https://github.com/Ali-mahmoud830/ai-fullstack-portfolio"
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 px-5 py-3 text-sm font-semibold text-slate-200 hover:border-slate-500 hover:text-white transition"
             >
               <Github className="h-4 w-4" />
-              <span>Source &amp; Templates</span>
+              <span>Portfolio Source</span>
             </a>
           </div>
         </div>
@@ -356,13 +366,13 @@ export default function HomePage() {
             <span>Message on Fiverr</span>
           </a>
           <a
-            href="https://github.com/Ali-mahmoud830/ai-fullstack-portfolio"
+            href="https://github.com/Ali-mahmoud830/n8n-production-blueprints"
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:border-slate-500 transition"
           >
             <Github className="h-4 w-4" />
-            <span>GitHub Repo</span>
+            <span>n8n Blueprints Repo</span>
           </a>
         </div>
       </section>

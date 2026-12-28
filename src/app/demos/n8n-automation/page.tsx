@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Calculator, CheckCircle2, Download, Play, Sparkles, Webhook, Workflow } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Calculator, CheckCircle2, Download, Github, Play, Sparkles, Webhook, Workflow } from "lucide-react";
+import N8N_TEMPLATE from "../../../../templates/n8n_ai_lead_router_workflow.json";
 
 type LeadPreset = {
   id: string;
@@ -47,16 +48,6 @@ const PRESETS: LeadPreset[] = [
   },
 ];
 
-const N8N_TEMPLATE = {
-  name: "AI Lead Qualification & Telegram Alert Pipeline",
-  nodes: [
-    { id: "webhook", name: "Lead Webhook", type: "n8n-nodes-base.webhook" },
-    { id: "ai", name: "AI Lead Scorer (GPT-4o)", type: "@n8n/n8n-nodes-langchain.openAi" },
-    { id: "if", name: "Score >= 70", type: "n8n-nodes-base.if" },
-    { id: "telegram", name: "Telegram Sales Alert", type: "n8n-nodes-base.telegram" },
-  ],
-};
-
 export default function N8nAutomationDemo() {
   const [selected, setSelected] = useState<LeadPreset>(PRESETS[0]);
   const [hoursPerWeek, setHoursPerWeek] = useState(12);
@@ -93,13 +84,25 @@ export default function N8nAutomationDemo() {
           </p>
         </div>
 
-        <button
-          onClick={downloadWorkflow}
-          className="inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-cyan-400 transition"
-        >
-          <Download className="h-4 w-4" />
-          <span>Download n8n .json</span>
-        </button>
+        <div className="flex flex-wrap gap-2.5">
+          <button
+            onClick={downloadWorkflow}
+            className="inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-cyan-400 transition"
+          >
+            <Download className="h-4 w-4" />
+            <span>Download n8n .json</span>
+          </button>
+          <a
+            href="https://github.com/Ali-mahmoud830/n8n-production-blueprints"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-xl border border-cyan-500/40 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-cyan-300 hover:border-cyan-400 hover:text-white transition"
+          >
+            <Github className="h-4 w-4" />
+            <span>8 Free Blueprints</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
+        </div>
       </div>
 
       {/* Trigger Presets */}
